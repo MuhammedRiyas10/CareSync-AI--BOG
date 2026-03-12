@@ -1,0 +1,80 @@
+{% extends 'core/base.html' %}
+{% block title %}Patient Dashboard — HealthAI{% endblock %}
+{% block topbar_title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1>Hello, {{ user.get_full_name|default:user.username }} 👋</h1>
+    <p>Track your health surveys and view your progress below.</p>
+</div>
+
+<!-- Stat Row -->
+<div class="grid-3 mb-4">
+    <div class="stat-card">
+        <div class="stat-card-icon si-blue"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="stat-card-num">{{ assigned_surveys.count }}</div>
+        <div class="stat-card-label">Total Surveys</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon si-mint"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-card-num">{{ assigned_surveys|length }}</div>
+        <div class="stat-card-label">Assigned to Me</div>
+    </div>
+    <div class="stat-card" style="border-left: 3px solid var(--blue);">
+        <div class="stat-card-icon si-blue"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div style="font-size:.9rem; font-weight:700; color:var(--mint-dark); margin-top:4px;">AI Monitored</div>
+        <div class="stat-card-label">Condition tracking active</div>
+    </div>
+</div>
+
+<!-- Surveys List -->
+<div class="card">
+    <div class="card-header">
+        <div class="flex-center">
+            <i class="fa-solid fa-clipboard-list" style="color:var(--blue);"></i>
+            <h3>Your Assigned Surveys</h3>
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% for survey in assigned_surveys %}
+        <div
+            style="display:flex; align-items:center; gap:16px; padding:16px 22px; border-bottom:1px solid var(--gray-2);">
+            <div
+                style="width:42px;height:42px; background:{% if survey.completed %}var(--mint-light){% else %}var(--blue-light){% endif %}; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <i class="fa-solid {% if survey.completed %}fa-circle-check{% else %}fa-clipboard-question{% endif %}"
+                    style="color:{% if survey.completed %}var(--mint-dark){% else %}var(--blue-dark){% endif %}; font-size:1.1rem;"></i>
+            </div>
+            <div style="flex:1; min-width:0;">
+                <div style="font-weight:600; font-size:.92rem; color:var(--dark); margin-bottom:2px;">
+                    {{ survey.definition.title }}
+                </div>
+                <div style="font-size:.77rem; color:var(--gray-4);">
+                    <i class="fa-solid fa-calendar-days"></i> Assigned {{ survey.assigned_date }}
+                    {% if survey.scheduled_by == 'agent2' %}
+                    &bull; <span class="badge badge-mint" style="font-size:.68rem;"><i class="fa-solid fa-brain"></i> AI
+                        Suggested</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% if survey.completed %}
+            <span class="badge badge-mint">
+                <i class="fa-solid fa-circle-check"></i> Completed
+            </span>
+            {% else %}
+            <a href="{% url 'take_survey' survey.id %}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-play"></i> Take Survey
+            </a>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state" style="padding: 48px 20px;">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <p>No surveys assigned yet.<br>Your doctor will assign surveys after reviewing your reports.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

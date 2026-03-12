@@ -1,0 +1,56 @@
+{% extends 'core/base_auth.html' %}
+{% block title %}Sign In — HealthAI{% endblock %}
+
+{% block content %}
+<div style="width:100%;max-width:420px;">
+    <div style="text-align:center;margin-bottom:32px;">
+        <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div
+                style="width:44px;height:44px;background:linear-gradient(135deg,var(--blue),var(--mint));border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(91,192,235,.4);">
+                <i class="fa-solid fa-heart-pulse" style="color:white;font-size:1.3rem;"></i>
+            </div>
+            <span style="font-size:1.4rem;font-weight:800;color:var(--dark);">Health<span
+                    style="color:var(--blue);">AI</span></span>
+        </div>
+        <p style="color:var(--gray-4);font-size:.88rem;">Secure Healthcare Intelligence Platform</p>
+    </div>
+
+    <div class="card" style="box-shadow:var(--shadow-lg);">
+        <div class="card-body" style="padding:32px;">
+            <h1 style="font-size:1.3rem;font-weight:700;margin-bottom:6px;">Welcome back</h1>
+            <p style="color:var(--gray-4);font-size:.86rem;margin-bottom:24px;">Sign in to your account to continue</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="id_username">
+                        <i class="fa-solid fa-user" style="color:var(--blue);margin-right:5px;"></i>Username
+                    </label>
+                    <input type="text" id="id_username" name="username" class="form-control"
+                        placeholder="Enter your username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="id_password">
+                        <i class="fa-solid fa-lock" style="color:var(--blue);margin-right:5px;"></i>Password
+                    </label>
+                    <input type="password" id="id_password" name="password" class="form-control"
+                        placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+                </button>
+            </form>
+
+            <hr class="divider" style="margin:24px 0;">
+            <p style="text-align:center;font-size:.86rem;color:var(--gray-4);">
+                Don't have an account?
+                <a href="{% url 'register' %}" style="color:var(--mint-dark);font-weight:600;">Create one &rarr;</a>
+            </p>
+        </div>
+    </div>
+
+    <p style="text-align:center;margin-top:20px;font-size:.76rem;color:var(--gray-3);">
+        <i class="fa-solid fa-shield-halved"></i> Protected with end-to-end encryption
+    </p>
+</div>
+{% endblock %}

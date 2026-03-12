@@ -1,0 +1,127 @@
+﻿{% extends 'core/base.html' %}
+{% block title %}Create Patient — HealthAI{% endblock %}
+{% block topbar_title %}Create New Patient{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 580px;">
+    <div class="flex-between mb-4">
+        <div>
+            <a href="{% url 'doctor_dashboard' %}"
+                style="font-size:.84rem; color:var(--gray-4); display:inline-flex; align-items:center; gap:6px; margin-bottom:10px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <h1 style="font-size:1.3rem; font-weight:700;">Create New Patient</h1>
+            <p style="color:var(--gray-4); font-size:.86rem; margin-top:3px;">The patient will be automatically assigned
+                to you.</p>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-error">
+        <i class="fa-solid fa-circle-xmark"></i>
+        <div>
+            <strong>Please fix the errors below:</strong>
+            <ul style="margin: 6px 0 0 16px;">
+                {% for field in form %}
+                {% for error in field.errors %}
+                <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header">
+            <div class="flex-center">
+                <i class="fa-solid fa-user-plus" style="color:var(--blue);"></i>
+                <h3>Patient Details</h3>
+            </div>
+        </div>
+        <div class="card-body" style="padding: 24px 28px;">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+                        <input type="text" id="{{ form.first_name.id_for_label }}" name="first_name"
+                            class="form-control" placeholder="e.g. John" value="{{ form.first_name.value|default:'' }}"
+                            required>
+                        {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors|join:", " }}
+                        </div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+                        <input type="text" id="{{ form.last_name.id_for_label }}" name="last_name" class="form-control"
+                            placeholder="e.g. Doe" value="{{ form.last_name.value|default:'' }}" required>
+                        {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors|join:", " }}
+                        </div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                    <input type="text" id="{{ form.username.id_for_label }}" name="username" class="form-control"
+                        placeholder="e.g. john.doe" value="{{ form.username.value|default:'' }}" required
+                        autocomplete="off">
+                    {% if form.username.errors %}<div class="form-error">{{ form.username.errors|join:", " }}</div>{% endif %}
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+                        <input type="password" id="{{ form.password1.id_for_label }}" name="password1"
+                            class="form-control" placeholder="Min. 8 characters" required autocomplete="new-password">
+                        {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors|join:", " }}
+                        </div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                        <input type="password" id="{{ form.password2.id_for_label }}" name="password2"
+                            class="form-control" placeholder="Repeat password" required autocomplete="new-password">
+                        {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors|join:", " }}
+                        </div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                    <input type="date" id="{{ form.date_of_birth.id_for_label }}" name="date_of_birth"
+                        class="form-control" value="{{ form.date_of_birth.value|default:'' }}" required>
+                    <div class="form-hint"><i class="fa-solid fa-circle-info"></i> Format: YYYY-MM-DD (e.g., 1990-05-15)
+                    </div>
+                    {% if form.date_of_birth.errors %}<div class="form-error">{{ form.date_of_birth.errors|join:", " }}
+                    </div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.emergency_contact.id_for_label }}">Emergency Contact</label>
+                    <input type="text" id="{{ form.emergency_contact.id_for_label }}" name="emergency_contact"
+                        class="form-control" placeholder="e.g. Jane Doe — 555-1234"
+                        value="{{ form.emergency_contact.value|default:'' }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.address.id_for_label }}">Address</label>
+                    <textarea id="{{ form.address.id_for_label }}" name="address" class="form-control" rows="3"
+                        placeholder="Street, City, State…">{{ form.address.value|default:'' }}</textarea>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-user-plus"></i> Create Patient
+                    </button>
+                    <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

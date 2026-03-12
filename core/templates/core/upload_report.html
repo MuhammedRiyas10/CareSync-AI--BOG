@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+{% block title %}Upload Report — HealthAI{% endblock %}
+{% block topbar_title %}Upload Medical Report{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 520px;">
+    <a href="{% url 'patient_detail' patient.id %}"
+        style="font-size:.84rem; color:var(--gray-4); display:inline-flex; align-items:center; gap:6px; margin-bottom:16px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to {{ patient.user.get_full_name|default:patient.user.username }}
+    </a>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="flex-center">
+                <i class="fa-solid fa-file-arrow-up" style="color:var(--blue);"></i>
+                <h3>Upload Medical Report</h3>
+            </div>
+        </div>
+        <div class="card-body" style="padding: 28px;">
+
+            <div style="text-align:center; padding: 20px; background:var(--gray-1); border: 2px dashed var(--gray-2); border-radius: var(--radius-lg); margin-bottom: 24px;"
+                id="dropZone">
+                <i class="fa-solid fa-cloud-arrow-up"
+                    style="font-size: 2.5rem; color: var(--blue); display:block; margin-bottom: 10px;"></i>
+                <p style="font-weight: 600; color: var(--dark); margin-bottom:4px;">Drop PDF here or click to browse</p>
+                <p style="font-size: .78rem; color: var(--gray-4);">Only .pdf files accepted &bull; Max 20MB</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="report_file">
+                        <i class="fa-solid fa-file-pdf" style="color:var(--blue);"></i> Select PDF File
+                    </label>
+                    <input type="file" name="report_file" id="report_file" class="form-control" accept=".pdf" required
+                        onchange="showFileName(this)">
+                    <div class="form-hint" id="fileNameDisplay">No file chosen</div>
+                </div>
+
+                <div class="alert alert-info" style="font-size:.82rem;">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>
+                        <strong>AI Processing:</strong> After upload, <strong>Agent 1</strong> will automatically
+                        extract and analyze the document, marking it <em>"Processed by AI"</em> when complete.
+                    </span>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:8px;">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-upload"></i> Upload & Analyze
+                    </button>
+                    <a href="{% url 'patient_detail' patient.id %}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showFileName(input) {
+        const display = document.getElementById('fileNameDisplay');
+        if (input.files && input.files[0]) {
+            const name = input.files[0].name;
+            const size = (input.files[0].size / (1024 * 1024)).toFixed(2);
+            display.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:var(--blue);"></i> ' + name + ' (' + size + ' MB)';
+            display.style.color = 'var(--mint-dark)';
+            display.style.fontWeight = '600';
+            document.getElementById('dropZone').style.borderColor = 'var(--mint)';
+            document.getElementById('dropZone').style.background = 'var(--mint-light)';
+        }
+    }
+</script>
+{% endblock %}

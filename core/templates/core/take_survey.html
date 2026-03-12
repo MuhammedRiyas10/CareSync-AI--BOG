@@ -1,0 +1,140 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ patient_survey.definition.title }} — HealthAI{% endblock %}
+{% block topbar_title %}Take Survey{% endblock %}
+
+{% block extra_head %}
+<style>
+    .scale-options {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .scale-option {
+        display: none;
+    }
+
+    .scale-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 2px solid var(--gray-2);
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: .9rem;
+        cursor: pointer;
+        transition: all .15s ease;
+        color: var(--gray-4);
+    }
+
+    .scale-option:checked+.scale-label {
+        border-color: var(--blue);
+        background: var(--blue);
+        color: white;
+        box-shadow: 0 2px 8px rgba(91, 192, 235, .4);
+    }
+
+    .scale-label:hover {
+        border-color: var(--blue);
+        color: var(--blue-dark);
+        background: var(--blue-light);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Survey Header -->
+<div class="mb-4">
+    <a href="{% url 'patient_dashboard' %}"
+        style="font-size:.84rem; color:var(--gray-4); display:inline-flex; align-items:center; gap:6px; margin-bottom:12px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+    </a>
+    <h1 style="font-size:1.3rem; font-weight:700; margin-bottom:4px;">{{ patient_survey.definition.title }}</h1>
+    <p style="color:var(--gray-4); font-size:.88rem;">{{ patient_survey.definition.description }}</p>
+</div>
+
+<!-- Progress Bar -->
+<div class="card mb-4" style="padding: 18px 22px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <span style="font-size:.82rem; font-weight:600; color:var(--dark);">
+            <i class="fa-solid fa-chart-simple" style="color:var(--mint);"></i>
+            Survey Progress
+        </span>
+        <span style="font-size:.82rem; color:var(--gray-4);" id="progressLabel">0 / {{ questions|length }}
+            answered</span>
+    </div>
+    <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div>
+    </div>
+</div>
+
+<!-- Survey Form -->
+<form method="post" id="surveyForm" novalidate>
+    {% csrf_token %}
+
+    {% for q in questions %}
+    <div class="question-card" data-qid="{{ q.id }}">
+        <div class="question-num">Question {{ forloop.counter }} of {{ questions|length }}</div>
+        <div class="question-text">{{ q.question }}</div>
+
+        {% if q.type == 'scale' %}
+        <!-- Visual scale selector -->
+        <div style="margin-bottom: 6px; font-size:.78rem; color:var(--gray-4);">
+            Rate from {{ q.min|default:1 }} (lowest) to {{ q.max|default:10 }} (highest)
+        </div>
+        <div class="scale-options" onchange="updateProgress()">
+            {% for val in q.options %}
+            <input type="radio" name="q_{{ q.id }}" id="q{{ q.id }}_{{ val }}" value="{{ val }}" class="scale-option"
+                required>
+            <label class="scale-label" for="q{{ q.id }}_{{ val }}">{{ val }}</label>
+            {% endfor %}
+        </div>
+
+        {% elif q.type == 'text' %}
+        <textarea name="q_{{ q.id }}" class="form-control" rows="4" placeholder="Type your answer here…"
+            oninput="updateProgress()" required></textarea>
+
+        {% else %}
+        <input type="text" name="q_{{ q.id }}" class="form-control" placeholder="Your answer…"
+            oninput="updateProgress()" required>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- Submit -->
+    <div style="text-align: center; padding: 24px 0 8px;">
+        <button type="submit" class="btn btn-primary btn-lg" style="min-width: 200px;">
+            <i class="fa-solid fa-paper-plane"></i> Submit Survey
+        </button>
+        <p style="margin-top:10px; font-size:.78rem; color:var(--gray-4);">
+            Once submitted, you cannot change your answers.
+        </p>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const totalQ = {{ questions| length }};
+    function updateProgress() {
+        let answered = 0;
+        document.querySelectorAll('.question-card').forEach(card => {
+            const qid = card.dataset.qid;
+            const radio = card.querySelector('input[type="radio"]:checked');
+            const textarea = card.querySelector('textarea');
+            const textinput = card.querySelector('input[type="text"]');
+            if (radio || (textarea && textarea.value.trim()) || (textinput && textinput.value.trim())) {
+                answered++;
+            }
+        });
+        const pct = totalQ ? Math.round((answered / totalQ) * 100) : 0;
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressLabel').textContent = answered + ' / ' + totalQ + ' answered';
+    }
+</script>
+{% endblock %}

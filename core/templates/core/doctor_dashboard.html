@@ -1,0 +1,152 @@
+{% extends 'core/base.html' %}
+{% block title %}Doctor Dashboard — HealthAI{% endblock %}
+{% block topbar_title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="flex-between mb-4">
+    <div class="page-header" style="margin-bottom:0;">
+        <h1>Good to see you, Dr. {{ doctor.user.get_full_name|default:doctor.user.username }} 👋</h1>
+        <p>Here's an overview of your patients and recent AI activity.</p>
+    </div>
+    <a href="{% url 'create_patient' %}" class="btn btn-primary">
+        <i class="fa-solid fa-user-plus"></i> Add New Patient
+    </a>
+</div>
+
+<!-- Stat Cards Row -->
+<div class="grid-3 mb-4">
+    <div class="stat-card">
+        <div class="stat-card-icon si-blue"><i class="fa-solid fa-user-group"></i></div>
+        <div class="stat-card-num">{{ assigned_patients.count }}</div>
+        <div class="stat-card-label">My Patients</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon si-mint"><i class="fa-solid fa-user-clock"></i></div>
+        <div class="stat-card-num">{{ unassigned_patients.count }}</div>
+        <div class="stat-card-label">Unassigned Patients</div>
+    </div>
+    <div class="stat-card" style="border-left: 3px solid var(--mint);">
+        <div class="stat-card-icon si-mint"><i class="fa-solid fa-brain"></i></div>
+        <div class="stat-card-num"><i class="fa-solid fa-sparkles" style="font-size:1.1rem; color:var(--mint);"></i>
+        </div>
+        <div class="stat-card-label">AI Agents Active</div>
+    </div>
+</div>
+
+<!-- Main Two-Column -->
+<div class="grid-2">
+
+    <!-- My Patients -->
+    <div class="card">
+        <div class="card-header">
+            <div class="flex-center">
+                <i class="fa-solid fa-user-group" style="color:var(--blue);"></i>
+                <h3>My Patients</h3>
+                <span class="badge badge-blue">{{ assigned_patients.count }}</span>
+            </div>
+            <a href="{% url 'create_patient' %}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-plus"></i> Add
+            </a>
+        </div>
+        <div class="card-body" style="padding-top:12px; padding-bottom:12px;">
+            {% for patient in assigned_patients %}
+            <div class="patient-item">
+                <div class="avatar">
+                    {{ patient.user.get_full_name|default:patient.user.username|slice:":2"|upper }}
+                </div>
+                <div class="patient-info">
+                    <div class="patient-name">{{ patient.user.get_full_name|default:patient.user.username }}</div>
+                    <div class="patient-meta">
+                        <span class="status-dot green"></span>
+                        Assigned &bull; @{{ patient.user.username }}
+                    </div>
+                </div>
+                <a href="{% url 'patient_detail' patient.id %}" class="btn btn-outline btn-sm">
+                    View <i class="fa-solid fa-chevron-right" style="font-size:.7rem;"></i>
+                </a>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fa-solid fa-user-group"></i>
+                <p>No patients assigned yet.<br>Click <strong>Add</strong> to create your first patient.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Unassigned Patients -->
+    <div class="card">
+        <div class="card-header">
+            <div class="flex-center">
+                <i class="fa-solid fa-user-clock" style="color:var(--warning);"></i>
+                <h3>Unassigned Patients</h3>
+                <span class="badge badge-danger">{{ unassigned_patients.count }}</span>
+            </div>
+        </div>
+        <div class="card-body" style="padding-top:12px; padding-bottom:12px;">
+            {% for patient in unassigned_patients %}
+            <div class="patient-item">
+                <div class="avatar" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2); color:#e65100;">
+                    {{ patient.user.get_full_name|default:patient.user.username|slice:":2"|upper }}
+                </div>
+                <div class="patient-info">
+                    <div class="patient-name">{{ patient.user.get_full_name|default:patient.user.username }}</div>
+                    <div class="patient-meta">
+                        <span class="status-dot gray"></span>
+                        Unassigned &bull; @{{ patient.user.username }}
+                    </div>
+                </div>
+                <a href="{% url 'assign_patient' patient.id %}" class="btn btn-mint btn-sm">
+                    <i class="fa-solid fa-link"></i> Assign
+                </a>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fa-solid fa-circle-check" style="color:var(--mint);"></i>
+                <p>All patients are currently assigned. Great work!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<!-- AI Alerts Card -->
+<div class="card card-ai mt-4">
+    <div class="card-header">
+        <div class="flex-center">
+            <i class="fa-solid fa-brain" style="color:var(--mint-dark);"></i>
+            <h3>AI Agent Status</h3>
+            <span class="card-ai-badge"><i class="fa-solid fa-circle" style="font-size:.5rem;"></i> Live</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; text-align:center;">
+            <div style="padding:14px; background:var(--gray-1); border-radius:var(--radius);">
+                <i class="fa-solid fa-file-pdf"
+                    style="font-size:1.4rem; color:var(--blue); display:block; margin-bottom:6px;"></i>
+                <div style="font-weight:700; font-size:.9rem;">Agent 1</div>
+                <div style="font-size:.76rem; color:var(--gray-4); margin-top:2px;">PDF Analyzer</div>
+                <span class="badge badge-mint" style="margin-top:8px;">Active</span>
+            </div>
+            <div style="padding:14px; background:var(--gray-1); border-radius:var(--radius);">
+                <i class="fa-solid fa-clipboard-question"
+                    style="font-size:1.4rem; color:var(--mint-dark); display:block; margin-bottom:6px;"></i>
+                <div style="font-weight:700; font-size:.9rem;">Agent 2</div>
+                <div style="font-size:.76rem; color:var(--gray-4); margin-top:2px;">Survey Suggester</div>
+                <span class="badge badge-mint" style="margin-top:8px;">Active</span>
+            </div>
+            <div style="padding:14px; background:var(--gray-1); border-radius:var(--radius);">
+                <i class="fa-solid fa-chart-line"
+                    style="font-size:1.4rem; color:var(--blue-dark); display:block; margin-bottom:6px;"></i>
+                <div style="font-weight:700; font-size:.9rem;">Agent 3</div>
+                <div style="font-size:.76rem; color:var(--gray-4); margin-top:2px;">Treatment Monitor</div>
+                <span class="badge badge-mint" style="margin-top:8px;">Active</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

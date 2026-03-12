@@ -1,0 +1,69 @@
+{% extends 'core/base_auth.html' %}
+{% block title %}HealthAI Platform{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background: linear-gradient(135deg, #e8f8fe 0%, #f0fdf9 100%) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="text-align:center;max-width:620px;width:100%;padding: 20px;">
+    <div
+        style="display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;background:linear-gradient(135deg,var(--blue),var(--mint));border-radius:20px;margin-bottom:24px;box-shadow:0 8px 32px rgba(91,192,235,.4);">
+        <i class="fa-solid fa-heart-pulse" style="color:white;font-size:2rem;"></i>
+    </div>
+
+    <h1 style="font-size:2.2rem;font-weight:800;letter-spacing:-.6px;margin-bottom:12px;color:var(--dark);">
+        Health<span style="color:var(--blue);">AI</span> Platform
+    </h1>
+    <p style="font-size:1.05rem;color:var(--gray-4);margin-bottom:32px;line-height:1.7;">
+        A next-generation healthcare intelligence system connecting doctors and patients through AI-powered insights,
+        dynamic surveys, and medical document analysis.
+    </p>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;">
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+        </a>
+        <a href="{% url 'register' %}" class="btn btn-mint btn-lg">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+        </a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left;">
+        <div
+            style="background:var(--white);border:1px solid var(--gray-2);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);">
+            <div
+                style="width:40px;height:40px;background:var(--blue-light);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                <i class="fa-solid fa-file-pdf" style="color:var(--blue-dark);"></i>
+            </div>
+            <div style="font-weight:700;font-size:.9rem;margin-bottom:4px;">PDF Analysis</div>
+            <div style="font-size:.78rem;color:var(--gray-4);">Agent 1 reads and validates medical PDFs automatically
+            </div>
+        </div>
+        <div
+            style="background:var(--white);border:1px solid var(--gray-2);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);">
+            <div
+                style="width:40px;height:40px;background:var(--mint-light);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                <i class="fa-solid fa-clipboard-question" style="color:var(--mint-dark);"></i>
+            </div>
+            <div style="font-weight:700;font-size:.9rem;margin-bottom:4px;">Smart Surveys</div>
+            <div style="font-size:.78rem;color:var(--gray-4);">Agent 2 creates tailored questionnaires from report data
+            </div>
+        </div>
+        <div
+            style="background:var(--white);border:1px solid var(--gray-2);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);">
+            <div
+                style="width:40px;height:40px;background:var(--blue-light);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                <i class="fa-solid fa-chart-line" style="color:var(--blue-dark);"></i>
+            </div>
+            <div style="font-weight:700;font-size:.9rem;margin-bottom:4px;">AI Insights</div>
+            <div style="font-size:.78rem;color:var(--gray-4);">Agent 3 monitors progress and generates clinical
+                recommendations</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

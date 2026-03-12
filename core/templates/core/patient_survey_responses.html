@@ -1,0 +1,81 @@
+﻿{% extends 'core/base.html' %}
+{% block title %}Survey Responses — HealthAI{% endblock %}
+{% block topbar_title %}Survey Responses{% endblock %}
+
+{% block content %}
+
+<div class="flex-between mb-4">
+    <div>
+        <a href="{% url 'patient_detail' patient.id %}"
+            style="font-size:.84rem; color:var(--gray-4); display:inline-flex; align-items:center; gap:6px; margin-bottom:10px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to {{ patient.user.get_full_name|default:patient.user.username }}
+        </a>
+        <h1 class="page-header" style="margin-bottom:0;">
+            Survey Responses &mdash; <span style="font-size:1rem; color:var(--gray-4); font-weight:500;">{{ patient.user.get_full_name|default:patient.user.username }}</span>
+        </h1>
+    </div>
+</div>
+
+{% for item in survey_data %}
+<div class="card mb-4">
+    <div class="card-header">
+        <div class="flex-center">
+            <div style="width:36px;height:36px; background:var(--mint-light); border-radius:8px; display:flex; align-items:center; justify-content:center;">
+                <i class="fa-solid fa-clipboard-check" style="color:var(--mint-dark);"></i>
+            </div>
+            <div>
+                <h3>{{ item.survey.definition.title }}</h3>
+                <div style="font-size:.75rem; color:var(--gray-4); margin-top:1px;">
+                    Completed {{ item.survey.assigned_date }}
+                    {% if item.survey.scheduled_by == 'agent2' %}
+                    &bull; <span class="card-ai-badge"><i class="fa-solid fa-brain" style="font-size:.6rem;"></i> AI Suggested</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <span class="badge badge-mint"><i class="fa-solid fa-circle-check"></i> Completed</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px;">#</th>
+                        <th>Question</th>
+                        <th>Answer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for qa in item.qa_pairs %}
+                    <tr>
+                        <td style="color:var(--gray-3); font-weight:600;">{{ forloop.counter }}</td>
+                        <td style="color:var(--dark);">{{ qa.question }}</td>
+                        <td><strong style="color:var(--blue-dark);">{{ qa.answer }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:var(--gray-4); padding:20px;">
+                            No responses recorded for this survey.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <div class="card-body">
+        <div class="empty-state">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <p>No completed surveys yet.</p>
+            <a href="{% url 'suggest_surveys' patient.id %}" class="btn btn-mint" style="margin-top:14px;">
+                <i class="fa-solid fa-brain"></i> Suggest Surveys (Agent 2)
+            </a>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

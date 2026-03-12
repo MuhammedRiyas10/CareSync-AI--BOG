@@ -1,0 +1,203 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ patient.user.get_full_name|default:patient.user.username }} — HealthAI{% endblock %}
+{% block topbar_title %}Patient Detail{% endblock %}
+
+{% block content %}
+
+<!-- Patient Header Card -->
+<div class="card mb-4" style="border-top: 4px solid var(--blue);">
+    <div class="card-body" style="padding: 24px 28px;">
+        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <div
+                style="width:64px;height:64px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--mint)); display:flex; align-items:center; justify-content:center; color:white; font-size:1.4rem; font-weight:800; flex-shrink:0;">{{ patient.user.get_full_name|default:patient.user.username|slice:":2"|upper }}
+            </div>
+            <div style="flex:1;">
+                <h1 style="font-size:1.3rem; font-weight:700; margin-bottom:4px;">{{ patient.user.get_full_name|default:patient.user.username }}
+                </h1>
+                <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:.82rem; color:var(--gray-4);">
+                    <span><i class="fa-solid fa-at" style="color:var(--blue);"></i> {{ patient.user.username }}</span>
+                    {% if patient.date_of_birth %}
+                    <span><i class="fa-solid fa-calendar" style="color:var(--blue);"></i> {{
+                        patient.date_of_birth|date:"M d, Y" }}</span>
+                    {% endif %}
+                    {% if patient.emergency_contact %}
+                    <span><i class="fa-solid fa-phone-flip" style="color:var(--mint-dark);"></i> {{
+                        patient.emergency_contact }}</span>
+                    {% endif %}
+                    {% if patient.address %}
+                    <span><i class="fa-solid fa-location-dot" style="color:var(--gray-3);"></i> {{
+                        patient.address|truncatechars:40 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sections Grid -->
+<div class="grid-2" style="align-items:start;">
+
+    <!-- LEFT: Medical Reports -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <div class="flex-center">
+                    <i class="fa-solid fa-file-medical" style="color:var(--blue);"></i>
+                    <h3>Medical Reports</h3>
+                    <span class="badge badge-blue">{{ reports.count }}</span>
+                </div>
+                <a href="{% url 'upload_report' patient.id %}" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-upload"></i> Upload
+                </a>
+            </div>
+            <div class="card-body">
+                {% for report in reports %}
+                <div class="report-item">
+                    <div class="report-icon">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div class="report-info">
+                        <div class="report-name">
+                            <a href="{{ report.file.url }}" target="_blank" style="color:var(--dark);">
+                                Report — {{ report.uploaded_at|date:"M d, Y H:i" }}
+                            </a>
+                        </div>
+                        <div class="report-date">
+                            {% if report.processed %}
+                            <span style="color:var(--mint-dark); font-weight:600;">
+                                <i class="fa-solid fa-circle-check"></i> Processed by AI
+                            </span>
+                            {% else %}
+                            <span style="color:var(--warning);">
+                                <i class="fa-solid fa-clock"></i> Pending AI processing
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a href="{{ report.file.url }}" target="_blank" class="btn btn-outline btn-sm btn-icon"
+                        title="Download">
+                        <i class="fa-solid fa-download"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="fa-solid fa-file-medical"></i>
+                    <p>No reports uploaded yet.<br>Upload a PDF to trigger AI analysis.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Survey Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <div class="flex-center">
+                    <i class="fa-solid fa-clipboard-list" style="color:var(--mint-dark);"></i>
+                    <h3>Patient Surveys</h3>
+                </div>
+                <a href="{% url 'patient_survey_responses' patient.id %}" class="btn btn-mint-outline btn-sm">
+                    <i class="fa-solid fa-eye"></i> View Responses
+                </a>
+            </div>
+            <div class="card-body" style="padding-top: 12px;">
+                <p style="font-size:.86rem; color:var(--gray-4);">Use <strong>Suggest Surveys</strong> below to have
+                    Agent 2 create relevant questionnaires based on the patient's latest report.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: AI Agent Tools -->
+    <div>
+
+        <!-- AI Actions Card -->
+        <div class="card" style="border: 1.5px solid var(--mint); margin-bottom:20px;">
+            <div class="card-header" style="background:linear-gradient(135deg,var(--mint-light),var(--blue-light));">
+                <div class="flex-center">
+                    <i class="fa-solid fa-brain" style="color:var(--mint-dark);"></i>
+                    <h3 style="color:var(--dark);">AI Agent Tools</h3>
+                    <span class="card-ai-badge"><i class="fa-solid fa-circle" style="font-size:.45rem;"></i> Live</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p style="font-size:.82rem; color:var(--gray-4); margin-bottom:16px;">
+                    Trigger any AI agent below. Agents 2 &amp; 3 require at least one processed report.
+                </p>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+
+                    <!-- Agent 2 -->
+                    <form method="post" action="{% url 'suggest_surveys' patient.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-mint-outline btn-block">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                            Suggest Surveys &nbsp;<span class="badge badge-mint" style="font-size:.66rem;">Agent
+                                2</span>
+                        </button>
+                    </form>
+
+                    <!-- Agent 3 -->
+                    <form method="post" action="{% url 'analyze_patient' patient.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary-gradient btn-block">
+                            <i class="fa-solid fa-chart-line"></i>
+                            Get AI Analysis &nbsp;<span class="badge"
+                                style="background:rgba(255,255,255,.25); color:white; font-size:.66rem;">Agent 3</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Analysis Result -->
+        {% if ai_analysis %}
+        <div class="card card-ai">
+            <div class="card-header">
+                <div class="flex-center">
+                    <i class="fa-solid fa-chart-line" style="color:var(--mint-dark);"></i>
+                    <h3>AI Clinical Analysis</h3>
+                    <span class="card-ai-badge"><i class="fa-solid fa-sparkles" style="font-size:.65rem;"></i> Agent
+                        3</span>
+                </div>
+                <a href="{% url 'clear_analysis' patient.id %}" class="btn btn-outline btn-sm"
+                    style="color:var(--gray-4);">
+                    <i class="fa-solid fa-xmark"></i> Clear
+                </a>
+            </div>
+            <div class="card-body">
+                <pre
+                    style="white-space: pre-wrap; font-family: inherit; font-size: .85rem; color: var(--dark); line-height: 1.7; background: var(--gray-1); padding: 14px; border-radius: var(--radius);">{{ ai_analysis }}</pre>
+            </div>
+            <div class="card-footer" style="font-size:.76rem; color:var(--gray-4);">
+                <i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i>
+                AI insights are for clinical reference only — always apply professional medical judgement.
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Info -->
+        <div class="card mt-4" style="border-top: 3px solid var(--blue);">
+            <div class="card-header">
+                <div class="flex-center">
+                    <i class="fa-solid fa-circle-info" style="color:var(--blue);"></i>
+                    <h3>How it works</h3>
+                </div>
+            </div>
+            <div class="card-body" style="font-size:.82rem; line-height:1.7; color:var(--gray-4);">
+                <div style="margin-bottom:8px;"><span class="badge badge-blue" style="margin-right:6px;">1</span> Upload
+                    a PDF medical report</div>
+                <div style="margin-bottom:8px;"><span class="badge badge-blue" style="margin-right:6px;">2</span> Agent
+                    1 validates &amp; extracts text automatically</div>
+                <div style="margin-bottom:8px;"><span class="badge badge-mint" style="margin-right:6px;">3</span> Agent
+                    2 creates targeted patient surveys</div>
+                <div><span class="badge badge-mint" style="margin-right:6px;">4</span> Agent 3 generates full clinical
+                    insights</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

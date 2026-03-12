@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HealthAI Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --blue: #5BC0EB;
+            --blue-dark: #3aa8d8;
+            --blue-light: #d6f2fc;
+            --mint: #2EE6A6;
+            --mint-dark: #1fc98d;
+            --mint-light: #d0faf0;
+            --white: #FFFFFF;
+            --dark: #1F2933;
+            --dark2: #2d3a46;
+            --gray-1: #f0f4f8;
+            --gray-2: #e2e8f0;
+            --gray-3: #a0aec0;
+            --gray-4: #718096;
+            --danger: #fc5c65;
+            --danger-bg: #fff0f0;
+            --radius: 8px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, .08);
+            --shadow: 0 4px 16px rgba(0, 0, 0, .09);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, .12);
+            --transition: 0.18s ease;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f8fe 0%, #f0fdf9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        a {
+            color: var(--blue-dark);
+            text-decoration: none;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-2);
+        }
+
+        .card-body {
+            padding: 20px 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: var(--radius);
+            font-size: .88rem;
+            font-weight: 600;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+            font-family: inherit;
+            line-height: 1.4;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .btn-primary:hover {
+            background: var(--blue-dark);
+            border-color: var(--blue-dark);
+            color: white;
+            box-shadow: 0 4px 14px rgba(91, 192, 235, .45);
+            transform: translateY(-1px);
+        }
+
+        .btn-lg {
+            padding: 13px 28px;
+            font-size: 1rem;
+            border-radius: var(--radius-lg);
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-mint {
+            background: var(--mint);
+            color: white;
+            border-color: var(--mint);
+        }
+
+        .btn-mint:hover {
+            background: var(--mint-dark);
+            color: white;
+            box-shadow: 0 4px 14px rgba(46, 230, 166, .4);
+            transform: translateY(-1px);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: .83rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 10px 13px;
+            font-size: .88rem;
+            font-family: inherit;
+            color: var(--dark);
+            background: var(--white);
+            border: 1.5px solid var(--gray-2);
+            border-radius: var(--radius);
+            transition: border-color var(--transition), box-shadow var(--transition);
+            outline: none;
+            appearance: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(91, 192, 235, .2);
+        }
+
+        .form-control::placeholder {
+            color: var(--gray-3);
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid var(--gray-2);
+            margin: 20px 0;
+        }
+
+        .alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            font-size: .88rem;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: var(--mint-light);
+            color: var(--mint-dark);
+            border: 1px solid #a8f4d9;
+        }
+
+        .alert-error {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #ffc9c9;
+        }
+
+        .alert-info {
+            background: var(--blue-light);
+            color: var(--blue-dark);
+            border: 1px solid #a8dcf0;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Toast messages (top-right) -->
+    {% if messages %}
+    <div style="position:fixed;top:20px;right:20px;z-index:999;min-width:280px;">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}"
+            style="box-shadow:var(--shadow);">
+            <i
+                class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
