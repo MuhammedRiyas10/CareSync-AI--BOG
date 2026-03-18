@@ -137,3 +137,23 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Email Configuration
+# Using Gmail SMTP - Set these in your environment variables for security
+# settings.py
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'          # Gmail SMTP server
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = config('EMAIL_HOST_USER')          # Load from .env
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')  # Load from .env
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')    # Load from .env
+
+# Project Color Palette (Constants for use in templates/logic)
+PROJECT_COLORS = {
+    'PRIMARY': '#5BC0EB',
+    'SECONDARY': '#2EE6A6',
+    'WHITE': '#FFFFFF',
+    'DARK': '#1F2933',
+}

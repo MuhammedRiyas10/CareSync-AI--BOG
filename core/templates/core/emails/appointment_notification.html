@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Inter', Helvetica, Arial, sans-serif; background-color: {{ bg_color }}; color: {{ text_color }}; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background-color: #FFFFFF; border-radius: 12px; overflow: hidden; color: #1F2933; }
+        .header { background: linear-gradient(135deg, {{ primary_color }}, {{ secondary_color }}); padding: 30px; text-align: center; color: white; }
+        .content { padding: 30px; line-height: 1.6; }
+        .footer { padding: 20px; text-align: center; font-size: 0.8rem; color: #718096; border-top: 1px solid #e2e8f0; }
+        .badge { display: inline-block; padding: 5px 12px; border-radius: 50px; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; }
+        .badge-blue { background-color: #d6f2fc; color: #3aa8d8; }
+        .badge-mint { background-color: #d0faf0; color: #1fc98d; }
+        .detail-card { background-color: #f0f4f8; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .btn { display: inline-block; padding: 12px 24px; background-color: {{ primary_color }}; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="margin:0;">CareSync AI</h1>
+            <p style="margin:5px 0 0;">Appointment Notification</p>
+        </div>
+        <div class="content">
+            {% if type == 'new' %}
+                <h2>New Appointment Booking</h2>
+                <p>Hello Dr. {{ appointment.doctor.user.last_name }},</p>
+                <p>A new appointment has been booked by your patient <strong>{{ appointment.patient.user.get_full_name }}</strong>. Please log in to your dashboard to review the request.</p>
+            {% elif type == 'accepted' %}
+                <h2>Appointment Confirmed!</h2>
+                <p>Hello {{ appointment.patient.user.first_name }},</p>
+                <p>Your appointment request with <strong>Dr. {{ appointment.doctor.user.get_full_name }}</strong> has been accepted.</p>
+            {% elif type == 'rejected' %}
+                <h2>Appointment Update</h2>
+                <p>Hello {{ appointment.patient.user.first_name }},</p>
+                <p>Unfortunately, your appointment request with <strong>Dr. {{ appointment.doctor.user.get_full_name }}</strong> for the requested time was not accepted. Please try booking another slot.</p>
+            {% endif %}
+
+            <div class="detail-card">
+                <p><strong>Date:</strong> {{ appointment.date }}</p>
+                <p><strong>Time:</strong> {{ appointment.time|time:"H:i" }}</p>
+                <p><strong>Status:</strong> {{ type|upper }}</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="#" class="btn">View Dashboard</a>
+            </div>
+        </div>
+        <div class="footer">
+            &copy; 2026 CareSync AI Healthcare Platform. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

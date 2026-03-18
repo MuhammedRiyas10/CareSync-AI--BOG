@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Manage Appointments - CareSync AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Your Appointments</h1>
+    <p>Manage patient booking requests and view your upcoming schedule.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-calendar-check"></i> Appointment Requests</h3>
+    </div>
+    <div class="card-body">
+        {% if appointments %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                            <tr>
+                                <td>
+                                    <div class="patient-item" style="border:none; padding:0;">
+                                        <div class="avatar">{{ appt.patient.user.first_name|first|default:appt.patient.user.username|first }}{{ appt.patient.user.last_name|first|default:"" }}</div>
+                                        <div class="patient-info">
+                                            <div class="patient-name">{{ appt.patient.user.get_full_name|default:appt.patient.user.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ appt.date }}</td>
+                                <td>{{ appt.time|time:"H:i" }}</td>
+                                <td>
+                                    {% if appt.status == 'pending' %}
+                                        <span class="badge badge-blue">Pending</span>
+                                    {% elif appt.status == 'accepted' %}
+                                        <span class="badge badge-mint">Accepted</span>
+                                    {% elif appt.status == 'rejected' %}
+                                        <span class="badge badge-danger">Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-Gray">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if appt.status == 'pending' %}
+                                        <div style="display: flex; gap: 8px;">
+                                            <a href="{% url 'update_appointment_status' appt.id 'accepted' %}" class="btn btn-sm btn-mint">
+                                                <i class="fas fa-check"></i> Accept
+                                            </a>
+                                            <a href="{% url 'update_appointment_status' appt.id 'rejected' %}" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times"></i> Reject
+                                            </a>
+                                        </div>
+                                    {% else %}
+                                        <span class="form-hint">No actions available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="text-align: center; padding: 40px; color: var(--gray-3);">
+                <i class="fas fa-calendar-alt fa-3x" style="margin-bottom: 16px; display: block;"></i>
+                <p>No appointments found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

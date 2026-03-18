@@ -1,0 +1,110 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Manage Availability - CareSync AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Weekly Availability</h1>
+    <p>Define your weekly working hours. Patients can only book appointments during these times.</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-plus-circle"></i> Add New Slot</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Day of the Week</label>
+                    {{ form.day_of_week|safe }}
+                    {% if form.day_of_week.errors %}
+                        <div class="form-error">{{ form.day_of_week.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Start Time</label>
+                        {{ form.start_time|safe }}
+                        {% if form.start_time.errors %}
+                            <div class="form-error">{{ form.start_time.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Time</label>
+                        {{ form.end_time|safe }}
+                        {% if form.end_time.errors %}
+                            <div class="form-error">{{ form.end_time.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-save"></i> Save Availability
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-calendar-alt"></i> Current Schedule</h3>
+        </div>
+        <div class="card-body">
+            {% if availabilities %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Time Range</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for avail in availabilities %}
+                                <tr>
+                                    <td><strong>{{ avail.get_day_of_week_display }}</strong></td>
+                                    <td>{{ avail.start_time|time:"H:i" }} - {{ avail.end_time|time:"H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'delete_availability' avail.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Remove this slot?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-clock fa-3x"></i>
+                    <p>No availability slots defined yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .grid { display: grid; gap: 24px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .empty-state { text-align: center; padding: 40px; color: var(--gray-3); }
+    .empty-state i { margin-bottom: 16px; display: block; }
+    select, input[type="time"] {
+        display: block;
+        width: 100%;
+        padding: 10px 13px;
+        font-size: .88rem;
+        font-family: inherit;
+        color: var(--dark);
+        background: var(--white);
+        border: 1.5px solid var(--gray-2);
+        border-radius: var(--radius);
+        outline: none;
+    }
+    @media (max-width: 768px) {
+        .grid-2 { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block title %}My Appointments - CareSync AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1>My Appointments</h1>
+            <p>Track your upcoming and past medical consultations.</p>
+        </div>
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary-gradient">
+            <i class="fas fa-plus"></i> Book New
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if appointments %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                            <tr>
+                                <td>
+                                    <strong>Dr. {{ appt.doctor.user.get_full_name|default:appt.doctor.user.username }}</strong>
+                                    <div class="form-hint">{{ appt.doctor.specialty }}</div>
+                                </td>
+                                <td>{{ appt.date }}</td>
+                                <td>{{ appt.time|time:"H:i" }}</td>
+                                <td>
+                                    {% if appt.status == 'pending' %}
+                                        <span class="badge badge-blue">Pending</span>
+                                    {% elif appt.status == 'accepted' %}
+                                        <span class="badge badge-mint">Accepted</span>
+                                    {% elif appt.status == 'rejected' %}
+                                        <span class="badge badge-danger">Rejected</span>
+                                    {% else %}
+                                        <span class="badge badge-Gray">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="text-align: center; padding: 60px; color: var(--gray-3);">
+                <i class="fas fa-calendar-check fa-4x" style="margin-bottom: 20px; display: block; opacity: 0.5;"></i>
+                <h3>No Appointments Yet</h3>
+                <p style="margin-bottom: 24px;">You haven't scheduled any appointments with your doctor.</p>
+                <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+                    Book Your First Appointment
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

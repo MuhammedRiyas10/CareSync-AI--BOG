@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}HealthAI Platform{% endblock %}</title>
+    <title>{% block title %}CareSync AI{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
@@ -1100,7 +1100,7 @@
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-logo">
             <div class="sidebar-logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
-            <div class="sidebar-logo-text">Health<span>AI</span></div>
+            <div class="sidebar-logo-text">CareSync<span>AI</span></div>
         </div>
         <div class="sidebar-role">
             {% if user.role == 'doctor' %}Physician Portal{% else %}Patient Portal{% endif %}
@@ -1113,6 +1113,12 @@
             <a href="{% url 'doctor_dashboard' %}" {% if request.resolver_match.url_name in 'patient_detail,create_patient,patient_survey_responses,upload_report' %}class="active"{% endif %}>
                 <i class="fa-solid fa-user-group"></i> Patients
             </a>
+            <a href="{% url 'doctor_appointments' %}" {% if request.resolver_match.url_name == 'doctor_appointments' %}class="active"{% endif %}>
+                <i class="fa-solid fa-calendar-check"></i> Appointments
+            </a>
+            <a href="{% url 'manage_availability' %}" {% if request.resolver_match.url_name == 'manage_availability' %}class="active"{% endif %}>
+                <i class="fa-solid fa-clock"></i> My Availability
+            </a>
             <a href="{% url 'doctor_dashboard' %}#reports">
                 <i class="fa-solid fa-file-medical"></i> Reports
             </a>
@@ -1122,6 +1128,9 @@
             {% else %}
             <a href="{% url 'patient_dashboard' %}" {% if request.resolver_match.url_name == 'patient_dashboard' %}class="active"{% endif %}>
                 <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{% url 'patient_appointments' %}" {% if request.resolver_match.url_name == 'patient_appointments' %}class="active"{% endif %}>
+                <i class="fa-solid fa-calendar-days"></i> My Appointments
             </a>
             <a href="{% url 'patient_dashboard' %}" {% if request.resolver_match.url_name == 'take_survey' %}class="active"{% endif %}>
                 <i class="fa-solid fa-clipboard-list"></i> My Surveys
@@ -1139,7 +1148,7 @@
         <header class="topbar">
             <div class="flex-center">
                 <button class="hamburger" onclick="openSidebar()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-                <span class="topbar-title">{% block topbar_title %}HealthAI Platform{% endblock %}</span>
+                <span class="topbar-title">{% block topbar_title %}CareSync AI{% endblock %}</span>
             </div>
             <div class="topbar-right">
                 <div class="topbar-badge">
@@ -1163,7 +1172,7 @@
             {% block content %}{% endblock %}
         </main>
         <footer style="padding:16px 28px;text-align:center;font-size:.78rem;color:var(--gray-3);border-top:1px solid var(--gray-2);">
-            &copy; {% now "Y" %} HealthAI Platform &mdash; Secure Medical Data System
+            &copy; {% now "Y" %} CareSync AI &mdash; Secure Medical Data System
         </footer>
     </div>
 </div>

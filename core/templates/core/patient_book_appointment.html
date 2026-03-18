@@ -1,0 +1,112 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Book Appointment - CareSync AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Book an Appointment</h1>
+    <p>Schedule a visit with Dr. {{ doctor.user.get_full_name }}.</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h3><i class="fas fa-clock"></i> Select Date & Time</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="bookingForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Select Date</label>
+                {{ form.date|safe }}
+                {% if form.date.errors %}
+                    <div class="form-error">{{ form.date.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Available Slots</label>
+                <div id="loading-slots" style="display:none; font-size: 0.8rem; color: var(--blue-dark); margin-bottom: 8px;">
+                    <i class="fas fa-spinner fa-spin"></i> Loading available slots...
+                </div>
+                <select name="time" id="id_time" class="form-control" required disabled>
+                    <option value="">Choose a date first...</option>
+                </select>
+                {% if form.time.errors %}
+                    <div class="form-error">{{ form.time.errors.0 }}</div>
+                {% endif %}
+                <p class="form-hint" id="slot-hint">Slots are generated based on doctor's weekly availability.</p>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn" disabled>
+                    <i class="fas fa-calendar-check"></i> Confirm Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.querySelector('input[name="date"]');
+        const timeSelect = document.getElementById('id_time');
+        const loadingImg = document.getElementById('loading-slots');
+        const submitBtn = document.getElementById('submitBtn');
+        const doctorId = "{{ doctor.id }}";
+
+        dateInput.addEventListener('change', function() {
+            const selectedDate = this.value;
+            if (!selectedDate) {
+                timeSelect.innerHTML = '<option value="">Choose a date first...</option>';
+                timeSelect.disabled = true;
+                submitBtn.disabled = true;
+                return;
+            }
+
+            // Show loading
+            loadingImg.style.display = 'block';
+            timeSelect.disabled = true;
+            submitBtn.disabled = true;
+            timeSelect.innerHTML = '<option value="">Loading...</option>';
+
+            fetch(`/api/available-slots/?date=${selectedDate}&doctor_id=${doctorId}`)
+                .then(response => response.json())
+                .then(data => {
+                    loadingImg.style.display = 'none';
+                    timeSelect.innerHTML = '';
+                    
+                    if (data.slots && data.slots.length > 0) {
+                        data.slots.forEach(slot => {
+                            const option = document.createElement('option');
+                            option.value = slot;
+                            option.textContent = slot;
+                            timeSelect.appendChild(option);
+                        });
+                        timeSelect.disabled = false;
+                        submitBtn.disabled = false;
+                    } else {
+                        const option = document.createElement('option');
+                        option.value = "";
+                        option.textContent = "No slots available for this date";
+                        timeSelect.appendChild(option);
+                        timeSelect.disabled = true;
+                        submitBtn.disabled = true;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching slots:', error);
+                    loadingImg.style.display = 'none';
+                    timeSelect.innerHTML = '<option value="">Error loading slots</option>';
+                });
+        });
+    });
+</script>
+
+<style>
+    .form-control:disabled {
+        background-color: var(--gray-1);
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+</style>
+{% endblock %}

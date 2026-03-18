@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from .models import User, PatientProfile
+from .models import User, PatientProfile, DoctorAvailability, Appointment
 
 class PatientCreationForm(UserCreationForm):
     first_name = forms.CharField(max_length=30, required=True)
@@ -41,3 +41,36 @@ class PatientCreationForm(UserCreationForm):
                 # assigned_doctor will be set in the view
             )
         return user
+from .models import User, PatientProfile, DoctorAvailability, Appointment
+
+class DoctorAvailabilityForm(forms.ModelForm):
+    class Meta:
+        model = DoctorAvailability
+        fields = ['day_of_week', 'start_time', 'end_time']
+        widgets = {
+            'start_time': forms.TimeInput(attrs={'type': 'time'}),
+            'end_time': forms.TimeInput(attrs={'type': 'time'}),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        start_time = cleaned_data.get('start_time')
+        end_time = cleaned_data.get('end_time')
+
+        if start_time and end_time and start_time >= end_time:
+            raise forms.ValidationError("End time must be after start time.")
+        return cleaned_data
+
+class AppointmentBookingForm(forms.ModelForm):
+    class Meta:
+        model = Appointment
+        fields = ['date', 'time']
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date'}), 
+            'time': forms.Select(), 
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from datetime import date
+        self.fields['date'].widget.attrs['min'] = date.today().strftime('%Y-%m-%d')
